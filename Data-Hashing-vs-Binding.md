@@ -32,6 +32,6 @@ Circling back to what was described above, instead of doing `mylist.push(item)`,
 
 ## In Closing
 
-All that is to basically say "no, I will not be making a 'Vuex' for Vugu" - instead I'll be making the above.
+All that is to basically say "no, I will not be making a 'Vuex' for Vugu" - instead I'll be making the above.  Let's see how it goes.
 
 I honestly don't know if this will end up working out.  There may be unforeseen problems.  However, so far I'm convinced it's worth a shot, and that the simplicity it will bring to writing Vugu programs will be well worth it.  (It incidentally means that we hopefully can avoid some of the mess that Vue got itself into, i.e `Vue.set()` and it's corresponding list of edge cases.)
