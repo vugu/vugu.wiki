@@ -3,3 +3,4 @@ Welcome to the Vugu wiki!
 Documents:
 * [[Architecture Overview]]
 * [[Data Hashing vs Binding]]
+* [[DOM Syncing Instructions]]
