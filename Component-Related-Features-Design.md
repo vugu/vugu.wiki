@@ -136,6 +136,8 @@ type TopBar struct {
 
 The name of the event matches the field name.  The parameters it use just match in both places or it will fail to compile.  Simple, type-safe, efficient.
 
+You could of course move the click handler to a separate function and/or then check to make sure `ButtonSelected` is non-nil before calling it.
+
 ## Slots
 
 Interestingly enough, slots also fit well into the idea of a struct field of type `func`.  This also makes the parameters needed for a slot type-safe.  Example:
