@@ -136,4 +136,49 @@ The name of the event matches the field name.  The parameters it use just match 
 
 ## Slots
 
-Interestingly enough, slots also fit will into the idea of a struct field of type `func`.  This also makes the parameters needed for a slot type-safe 
+Interestingly enough, slots also fit well into the idea of a struct field of type `func`.  This also makes the parameters needed for a slot type-safe.  Example:
+
+root.vugu
+```html
+<div>
+    <somepkg:DataGrid>
+        <vg-slot name="TitleSlot">
+            <h1>Title Here</h1>
+        </vg-slot>
+        <vg-slot name="RowSlot" :params="item *SomeItem">
+            <td :class="item.Something"><span vg-html="item.SomeOtherThing"/></td>
+        </vg-slot>
+    </somepkg:DataGrid>
+</div>
+```
+
+```go
+childComp := &somepkg.DataGrid{}
+childComp.TitleSlot = func() (*vugu.BuildOut, error) {
+    // code to generate and return nodes for `<h1>Title Here</h1>` here
+}
+childComp.RowSlot = func(item *SomeItem) (*vugu.BuildOut, error) {
+    // code to generate and return td, etc.
+}
+```
+
+Notice the `:params` on the RowSlot that specify the type of information passed to this slot.  DataGrid would need to be declared with the corresponding fields of the right func type, i.e. `type DataGrid { TitleSlot func() (*vugu.BuildOut, error); RowSlot func(item *SomeItem) (*vugu.BuildOut, error); }`
+
+If only a single slot is needed, a default called "DefaultSlot" could be used without any vg-slot tag - reducing the amount of markup needed for the single-slot case.
+
+```html
+<div>
+    <somepkg:CompWithOneThing>
+        <h1>Title Here</h1>
+    </somepkg:CompWithOneThing>
+</div>
+```
+
+Results in:
+
+```go
+childComp := &somepkg.CompWithOneThing{}
+childComp.DefaultSlot = func(){...}
+```
+
+TODO: outline syntax for defining the slot itself, i.e what does data-grid.vugu look like...
