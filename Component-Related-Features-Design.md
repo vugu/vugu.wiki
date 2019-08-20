@@ -18,7 +18,7 @@ top-bar.vugu
 
 When we write `<main:TopBar/>`, `main` is the package name and `TopBar` is the name of a struct.
 
-In the generated code in root.go this gets turned into a direct reference to create a TopBar stuff like so: `childComp := &TopBar{}`
+In the generated code in root.go this gets turned into a direct reference to create a TopBar struct like so: `childComp := &TopBar{}`
 
 Since the package name matches the current package its dropped.  We can also reference a component in another package, e.g.:
 
