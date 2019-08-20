@@ -62,7 +62,7 @@ The callbacks I'm thinking of are:
 
 ## Field Assignment
 
-When you provide an attribute that starts with an upper case letter, it corresponds to an exported field.  The colon prefix syntax can be used for Go expressions or if not then a static string.  E.g. `<somepkg.TopBar :Count='5+5' Text='Blah'>` corresponds to:
+When you provide an attribute that starts with an upper case letter, it corresponds to an exported field.  The colon prefix syntax can be used for Go expressions or if not then a static string.  E.g. `<somepkg:TopBar :Count='5+5' Text='Blah'>` corresponds to:
 
 ```go
 childComp := &somepkg.TopBar{}
@@ -73,6 +73,18 @@ childComp.Text = "Blah"
 This makes the field names match exactly in the .vugu file an on the struct and gives type safety to all assignments.
 
 ## Attr Map Assignment
+
+The field assignment stuff above is great when you want the type safety, but I know there will be cases where people will need to pass arbitrary attributes that the component then does something separately with later according to custom logic.  I think since Go exported field names will always be upper case, we can use lower case attributes (if any are provided) to correspond to assignment to a special field called `AttrMap` of type `map[string]interface{}`.  Building on our example above `<somepkg:TopBar :Count='5+5' Text='Blah' :anotherfield='true' andanotherfield='sometext'>` corresponds to:
+
+```go
+childComp := &somepkg.TopBar{}
+childComp.Count = 5+5
+childComp.Text = "Blah"
+childComp.AttrMap = map[string]interface{} {
+    "anotherfield": true,
+    "andanotherfield": "sometext",
+}
+```
 
 ## Component Events
 
