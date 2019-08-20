@@ -38,7 +38,31 @@ Corresponds to:
 
 ## Lifecycle Callbacks
 
+Not sure about all the names, but I'm thinking the callback methods are just single event names that you add to a component, i.e.:
+
+```html
+<script type="application/x-go">
+type Root struct {
+    // ...
+}
+
+func (c *Root) Created() error {
+    // do stuff after component is created
+    return nil
+}
+</script>
+```
+
+The callbacks I'm thinking of are:
+
+* Created - when it's first made
+* Reused - when it's used again instead of being (re)created
+* Rendered - after the render pass
+* Destroyed - after it's determined a component is no longer being used
+
 ## Field Assignment
+
+When you pass a 
 
 ## Attr Map Assignment
 
