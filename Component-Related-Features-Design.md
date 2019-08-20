@@ -86,6 +86,8 @@ childComp.AttrMap = map[string]interface{} {
 }
 ```
 
+This way the author of a component can choose type-safe fields or just allow a big map of arbitrary stuff it parses later.  `TopBar` would have to declare `AttrMap map[string]interface{}` as a field for these arbitrary attributes would fail to compile with a "missing field AttrMap on TopBar struct" compile error.
+
 ## Component Events
 
 ## Slots
