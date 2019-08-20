@@ -60,6 +60,8 @@ The callbacks I'm thinking of are:
 * Rendered - after the render pass
 * Destroyed - after it's determined a component is no longer being used
 
+Each one is optional, you add it to your component struct if needed, they are not required.  I thought about requiring these and then the code generator could emit empty ones if you don't provide them but I can't think of any advantage, just more hassle to implement with essentially no difference to the component developer.
+
 ## Field Assignment
 
 When you provide an attribute that starts with an upper case letter, it corresponds to an exported field.  The colon prefix syntax can be used for Go expressions or if not then a static string.  E.g. `<somepkg:TopBar :Count='5+5' Text='Blah'>` corresponds to:
