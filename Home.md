@@ -5,3 +5,4 @@ Documents:
 * [[Data Hashing vs Binding]]
 * [[DOM Syncing Instructions]]
 * [[Markup Naming Conventions]]
+* [[Component-Related Features Design]]
