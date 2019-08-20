@@ -152,6 +152,8 @@ root.vugu
 </div>
 ```
 
+Generates to:
+
 ```go
 childComp := &somepkg.DataGrid{}
 childComp.TitleSlot = func() (*vugu.BuildOut, error) {
