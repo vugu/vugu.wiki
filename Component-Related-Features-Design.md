@@ -46,7 +46,7 @@ type Root struct {
     // ...
 }
 
-func (c *Root) Created() error {
+func (c *Root) Created(/* maybe build or render ctx here */) error {
     // do stuff after component is created
     return nil
 }
