@@ -62,7 +62,15 @@ The callbacks I'm thinking of are:
 
 ## Field Assignment
 
-When you pass a 
+When you provide an attribute that starts with an upper case letter, it corresponds to an exported field.  The colon prefix syntax can be used for Go expressions or if not then a static string.  E.g. `<somepkg.TopBar :Count='5+5' Text='Blah'>` corresponds to:
+
+```go
+childComp := &somepkg.TopBar{}
+childComp.Count = 5+5
+childComp.Text = "Blah"
+```
+
+This makes the field names match exactly in the .vugu file an on the struct and gives type safety to all assignments.
 
 ## Attr Map Assignment
 
