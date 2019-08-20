@@ -57,6 +57,7 @@ The callbacks I'm thinking of are:
 
 * Created - when it's first made
 * Reused - when it's used again instead of being (re)created
+* BeforeRendered - you can basically use this to do functionality similar to computed fields (TODO: naming inconsistency?)
 * Rendered - after the render pass
 * Destroyed - after it's determined a component is no longer being used
 
