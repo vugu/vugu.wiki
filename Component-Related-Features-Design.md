@@ -90,5 +90,50 @@ This way the author of a component can choose type-safe fields or just allow a b
 
 ## Component Events
 
+Components need a way to tell each other about things that happen.  Specifically child components need to be able to tell a parent about a change.  These are similar in concept to DOM events like @click, but remember with Vue everything is all JS so these can mix and match DOM and components events - but in Vugu component events should happen entirely in Go and have nothing to do with JS - so the implementation can and should be different.
+
+It is also an interesting point that these events only need a single handler and thus I believe a full blown event system based on the observer pattern is overkill.
+
+Component events can be expressed as struct fields of type `func` with the appropriate signature.  An example:
+
+root.vugu
+```html
+<div>
+    <somepkg:TopBar @ButtonSelected="func(id string){log.Print(id)}"/>
+    <!-- or it could just as easily be an existing member func defined on the Root struct - as long as it has the right signature -->
+    <somepkg:TopBar @ButtonSelected="c.HandleButtonSelected"/>
+</div>
+```
+
+This gets generated to:
+
+```go
+childComp := &somepkg.TopBar{}
+childComp.ButtonSelected = func(id string){log.Print(id)}
+// or
+childComp.ButtonSelected = c.HandleButtonSelected
+```
+
+And the component's event definition is like so:
+
+top-bar.vugu
+```html
+<div>
+    <ul>
+        <li @click='c.ButtonSelected("item_a")'>Item A</li>
+        <li @click='c.ButtonSelected("item_b")'>Item B</li>
+    <li>
+</div>
+
+<script type="application/x-go">
+type TopBar struct {
+    ButtonSelected func(id string)
+}
+</script>
+```
+
+The name of the event matches the field name.  The parameters it use just match in both places or it will fail to compile.  Simple, type-safe, efficient.
+
 ## Slots
 
+Interestingly enough, slots also fit will into the idea of a struct field of type `func`.  This also makes the parameters needed for a slot type-safe 
