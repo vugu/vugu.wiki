@@ -210,3 +210,5 @@ A component that has a slot will need to specify where and how it is called.  Th
     </table>
 </div>
 ```
+
+TODO: resulting Go code from above
