@@ -188,4 +188,25 @@ childComp := &somepkg.CompWithOneThing{}
 childComp.DefaultSlot = func(){...}
 ```
 
-TODO: outline syntax for defining the slot itself, i.e what does data-grid.vugu look like...
+A component that has a slot will need to specify where and how it is called.  The special tag `<vg-call-slot>` is used for this.  Following the first slot example, the DataGrid would be implemented like so:
+
+```html
+<div>
+    <table>
+        <thead>
+            <tr>
+                <td>
+                    <vg-call-slot name="TitleSlot" :args="myItem"/>
+                </td>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td vg-for="_, myItem := range c.ItemList">
+                    <vg-call-slot name="RowSlot" :args="myItem"/>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+```
