@@ -214,7 +214,7 @@ A component that has a slot will need to specify where and how it is called.  Th
 These call then become a pretty direct translation of the data in the above:
 
 ```go
-vgo, err := c.TitleSlot(myItem)
+vgo, err := c.TitleSlot()
 //...
 for _, myItem := range c.ItemList {
     vgo, err := c.RowSlot(myItem)
