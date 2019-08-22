@@ -150,7 +150,7 @@ root.vugu
         <vg-slot name="TitleSlot">
             <h1>Title Here</h1>
         </vg-slot>
-        <vg-slot name="RowSlot" :params="item *SomeItem">
+        <vg-slot name="RowSlot" params="item *SomeItem">
             <td :class="item.Something"><span vg-html="item.SomeOtherThing"/></td>
         </vg-slot>
     </somepkg:DataGrid>
@@ -169,7 +169,7 @@ childComp.RowSlot = func(item *SomeItem) (*vugu.BuildOut, error) {
 }
 ```
 
-Notice the `:params` on the RowSlot that specify the type of information passed to this slot.  DataGrid would need to be declared with the corresponding fields of the right func type, i.e. `type DataGrid { TitleSlot func() (*vugu.BuildOut, error); RowSlot func(item *SomeItem) (*vugu.BuildOut, error); }`
+Notice the `params` on the RowSlot that specify the type of information passed to this slot.  DataGrid would need to be declared with the corresponding fields of the right func type, i.e. `type DataGrid { TitleSlot func() (*vugu.BuildOut, error); RowSlot func(item *SomeItem) (*vugu.BuildOut, error); }`
 
 If only a single slot is needed, a default called "DefaultSlot" could be used without any vg-slot tag - reducing the amount of markup needed for the single-slot case.
 
@@ -196,14 +196,14 @@ A component that has a slot will need to specify where and how it is called.  Th
         <thead>
             <tr>
                 <td>
-                    <vg-call-slot name="TitleSlot" :args="myItem"/>
+                    <vg-call-slot name="TitleSlot" args="myItem"/>
                 </td>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td vg-for="_, myItem := range c.ItemList">
-                    <vg-call-slot name="RowSlot" :args="myItem"/>
+                    <vg-call-slot name="RowSlot" args="myItem"/>
                 </td>
             </tr>
         </tbody>
@@ -211,4 +211,12 @@ A component that has a slot will need to specify where and how it is called.  Th
 </div>
 ```
 
-TODO: resulting Go code from above
+These call then become a pretty direct translation of the data in the above:
+
+```go
+vgo, err := c.TitleSlot(myItem)
+//...
+for _, myItem := range c.ItemList {
+    vgo, err := c.RowSlot(myItem)
+}
+```
