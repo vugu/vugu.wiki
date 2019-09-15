@@ -1,4 +1,28 @@
-This page is temporary documentation following this big refactor.  It will take me at least a week or two to port vugu.org over to the new code base, and update and extend all of the documentation, etc.  But this is quick summary:
+This page is temporary documentation following this big refactor.  It will take me at least a week or two to port vugu.org over to the new code base and test it and fix what comes up, and update and extend all of the documentation, etc.  But this is document is a quick summary.
 
+I've tagged the work prior to these changes as v0.1.0 and what follows is on master and can be referenced using the appropriate require line in go.mod (FIXME, show example).
 
+## Components
 
+## BeforeBuild Callback
+
+## Modification Tracking
+
+## JS Property Assignment Syntax
+
+## Full HTML Support
+
+## syscall/js Wrapper
+
+## New and Improved DOM Event Handling
+
+- you can put statements directly in an event handler
+- EventSummary (and get the other call name) can be used to extract value without using js call
+
+## Go 1.13
+
+This new code requires Go 1.13, there will be no support for prior versions at this time.
+
+## Next Steps
+
+Slots and component events have not yet been implemented but the pattern is worked out (see [[Component Related Features Design]]), and I expect these to be implemented in the coming weeks as this new code base stabilizes.
