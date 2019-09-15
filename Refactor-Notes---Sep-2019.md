@@ -18,6 +18,28 @@ module example.org/someone/testapp
 
 #### devserver.go
 
+```go
+// +build ignore
+
+package main
+
+import (
+	"log"
+	"net/http"
+	"os"
+
+	"github.com/vugu/vugu/simplehttp"
+)
+
+func main() {
+	wd, _ := os.Getwd()
+	l := "127.0.0.1:19944"
+	log.Printf("Starting HTTP Server at %q", l)
+	h := simplehttp.New(wd, true)
+	log.Fatal(http.ListenAndServe(l, h))
+}
+```
+
 ## Updates to main_wasm.go
 
 **You will need to delete your main_wasm.go and let it regenerate** (or make the needed modifications by hand) in order for to work with the new code base. (If you've hacked on main_wasm.go manually, I suggest you rename it, let Vugu create a new one for you, and then manually merge over your changes.) The updated one isn't terribly different but there are various different function args, the render loop is now in two steps - build and render, and a few other things.
