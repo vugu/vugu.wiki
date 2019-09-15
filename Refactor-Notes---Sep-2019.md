@@ -8,6 +8,10 @@ I've tagged the work prior to these changes as v0.1.0 and what follows is on mas
 
 ## Components
 
+(The component you are currently on is referenced as `c`, no more Comp and CompData, there's just one struct per component now, so root.go corresponds to `type Root struct` and that's it.)
+
+(Embedding other components is done at compile-time now with the following syntax: ...)
+
 ## BeforeBuild Callback
 
 ## Modification Tracking
