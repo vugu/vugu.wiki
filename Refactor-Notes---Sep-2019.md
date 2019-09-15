@@ -30,7 +30,7 @@ This new code requires Go 1.13, there will be no support for prior versions at t
 
 ## Import Deduplication
 
-Vugu will now remove duplicate import lines, all fancy-like.
+Vugu will now automatically remove duplicate import lines, all fancy-like.  (This happens when you import a package in your <script> that the code generator has already imported.)
 
 ## Render Pipeline
 
