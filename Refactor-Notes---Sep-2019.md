@@ -4,7 +4,7 @@ I've tagged the work prior to these changes as v0.1.0 and what follows is on mas
 
 ## Working Example
 
-Here's a new example that includes use of a component.  Drop these files into a directory and then do the same `go run devserver.go`:
+Here's a new example that includes use of a component.  **Drop these files into a directory and then do the same `go run devserver.go`:**
 
 #### go.mod
 
