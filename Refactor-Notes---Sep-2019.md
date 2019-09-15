@@ -4,7 +4,7 @@ I've tagged the work prior to these changes as v0.1.0 and what follows is on mas
 
 ## main_wasm.go
 
-**You will need to delete your main_wasm.go and let it regenerate** (or make the needed modifications by hand) in order for to work with the new code base. (If you've hacked on main_wasm.go manually, I suggest you rename it, let Vugu create a new one for you, and then manually merge over your changes.) The updated one isn't terribly different but there are various in function args, the render loop is now in two steps - build and render, and a few other things.
+**You will need to delete your main_wasm.go and let it regenerate** (or make the needed modifications by hand) in order for to work with the new code base. (If you've hacked on main_wasm.go manually, I suggest you rename it, let Vugu create a new one for you, and then manually merge over your changes.) The updated one isn't terribly different but there are various different function args, the render loop is now in two steps - build and render, and a few other things.
 
 ## Components
 
