@@ -1,8 +1,21 @@
 This page is temporary documentation following this big refactor.  It will take me at least a week or two to port vugu.org over to the new code base and test it and fix what comes up, and update and extend all of the documentation, upgrade the playground, etc.  But this is document is a quick summary in the meanwhile. I've tried to **put the key points in bold** for easy use.
 
-I've tagged the work prior to these changes as v0.1.0 and what follows is on master and can be referenced using the appropriate require line in go.mod (**FIXME, show example**).  (I will tag this new refactored code as v0.2.0 once the vugu.org docs are updated a bit more testing has been done.)
+I've tagged the work prior to these changes as v0.1.0 and what follows is on master and can be referenced using the appropriate require line in go.mod (see below).  I will tag this new refactored code as v0.2.0 once the vugu.org docs are updated a bit more testing has been done.
 
-## main_wasm.go
+## Working Example
+
+Here's a new example that includes use of a component:
+
+#### go.mod
+
+
+#### root.vugu
+
+#### demo-line.vugu
+
+#### devserver.go
+
+## Updates to main_wasm.go
 
 **You will need to delete your main_wasm.go and let it regenerate** (or make the needed modifications by hand) in order for to work with the new code base. (If you've hacked on main_wasm.go manually, I suggest you rename it, let Vugu create a new one for you, and then manually merge over your changes.) The updated one isn't terribly different but there are various different function args, the render loop is now in two steps - build and render, and a few other things.
 
