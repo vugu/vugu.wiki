@@ -17,7 +17,65 @@ require github.com/vugu/vugu master
 
 #### root.vugu
 
+```html
+<html>
+    <head>
+        <title>Test page</title>
+        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    </head>
+    <body>
+
+        <div class="test-div" id="test_div_id">
+            <div>Let's see how this goes:</div>
+            <ul>
+                <main:DemoLine vg-for="i := 0; i < c.ItemCount; i++" vg-key="i" :Num="i"></main:DemoLine>
+            </ul>
+            <button @click="c.OnAdd()">Add</button>
+        </div>
+
+    </body>
+</html>
+
+<style>
+#test_div_id { background: #ddd; }
+</style>
+
+<script type="application/x-go">
+
+type Root struct {
+    ItemCount int `vugu:"data"`
+}
+
+func (c *Root) BeforeBuild() {
+    if c.ItemCount == 0 {
+        c.ItemCount = 5
+    }
+}
+
+func (c *Root) OnAdd() {
+    c.ItemCount++
+}
+
+</script>
+```
+
 #### demo-line.vugu
+
+```html
+<li class="demo-line">
+    <strong vg-html="c.Num"></strong> a line is here
+</li>
+
+<style>
+.demo-line { color: green; }
+</style>
+
+<script type="application/x-go">
+type DemoLine struct {
+    Num int `vugu:"data"`
+}
+</script>
+```
 
 #### devserver.go
 
