@@ -1,4 +1,4 @@
-This page is temporary documentation following this big refactor.  It will take me at least a week or two to port vugu.org over to the new code base and test it and fix what comes up, and update and extend all of the documentation, upgrade the playground, etc.  But this is document is a quick summary in the meanwhile.
+This page is temporary documentation following this big refactor.  It will take me at least a week or two to port vugu.org over to the new code base and test it and fix what comes up, and update and extend all of the documentation, upgrade the playground, etc.  But this is document is a quick summary in the meanwhile. I've tried to **put the key points in bold** for easy use.
 
 I've tagged the work prior to these changes as v0.1.0 and what follows is on master and can be referenced using the appropriate require line in go.mod (FIXME, show example).  (I will probably tag this new stuff as v0.2.0 once the vugu.org docs are updated.)
 
