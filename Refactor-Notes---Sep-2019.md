@@ -10,6 +10,9 @@ Here's a new example that includes use of a component.  **Drop these files into 
 
 ```
 module example.org/someone/testapp
+
+// FYI: Go build tooling will automatically replace "master" with the latest revision from that branch
+require github.com/vugu/vugu master
 ```
 
 #### root.vugu
