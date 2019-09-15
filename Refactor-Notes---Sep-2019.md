@@ -28,6 +28,10 @@ I've tagged the work prior to these changes as v0.1.0 and what follows is on mas
 This new code requires Go 1.13, there will be no support for prior versions at this time.
 
 
+## Import Deduplication
+
+Vugu will now remove duplicate import lines, all fancy-like.
+
 ## Render Pipeline
 
 (any notes)
