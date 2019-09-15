@@ -1,6 +1,10 @@
-This page is temporary documentation following this big refactor.  It will take me at least a week or two to port vugu.org over to the new code base and test it and fix what comes up, and update and extend all of the documentation, etc.  But this is document is a quick summary.
+This page is temporary documentation following this big refactor.  It will take me at least a week or two to port vugu.org over to the new code base and test it and fix what comes up, and update and extend all of the documentation, upgrade the playground, etc.  But this is document is a quick summary in the meanwhile.
 
-I've tagged the work prior to these changes as v0.1.0 and what follows is on master and can be referenced using the appropriate require line in go.mod (FIXME, show example).  (I will probably tag this stuff as v0.2.0 once the vugu.org docs are updated.)
+I've tagged the work prior to these changes as v0.1.0 and what follows is on master and can be referenced using the appropriate require line in go.mod (FIXME, show example).  (I will probably tag this new stuff as v0.2.0 once the vugu.org docs are updated.)
+
+## main_wasm.go
+
+You will need to delete your main_wasm.go and let it regenerate (or make the needed modifications by hand) in order for to work with the new code base. (If you've hacked on main_wasm.go manually, I suggest you rename it, let Vugu create a new one for you, and then manually merge over your changes.) The updated one isn't terribly different but there are various in function args, the render loop is now in two steps - build and render, and a few other things.
 
 ## Components
 
@@ -22,6 +26,11 @@ I've tagged the work prior to these changes as v0.1.0 and what follows is on mas
 ## Go 1.13
 
 This new code requires Go 1.13, there will be no support for prior versions at this time.
+
+
+## Render Pipeline
+
+(any notes)
 
 ## Next Steps
 
