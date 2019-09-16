@@ -131,11 +131,13 @@ Embedding other components is done and references created at code-generation-tim
 
 ## BeforeBuild Callback
 
-For a component, after any field assignments are done and the actual virtual DOM building occurs, the `BeforeBuild()` method is called if it is exists.
+For a component, after any field assignments are done and the actual virtual DOM building occurs, the `BeforeBuild()` method is called on a component if it is exists.
 
 This is essentially for use in implementing "computed fields" (to use Vue's terminology), and doing any precomputation prior to building.
 
 ## Modification Tracking
+
+In order to implement caching and other related concerns, we needed an exact definition of what "modified" means for a component, and we need it in a way that is generally useful to developers building an app with Vugu.
 
 
 
