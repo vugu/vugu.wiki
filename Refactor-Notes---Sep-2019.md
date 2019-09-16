@@ -94,7 +94,7 @@ import (
 
 func main() {
 	wd, _ := os.Getwd()
-	l := "127.0.0.1:19944"
+	l := "127.0.0.1:7944"
 	log.Printf("Starting HTTP Server at %q", l)
 	h := simplehttp.New(wd, true)
 	log.Fatal(http.ListenAndServe(l, h))
@@ -105,11 +105,29 @@ func main() {
 
 **When updating existing Vugu code, you will need to delete your main_wasm.go and let it regenerate** (or make the needed modifications by hand) in order for to work with the new code base. (If you've hacked on main_wasm.go manually, I suggest you rename it, let Vugu create a new one for you, and then manually merge over your changes.) The updated one isn't terribly different but there are various different function args, the render loop is now in two steps - build and render, and a few other things.
 
-## Components
+## Component Changes
 
-(The component you are currently on is referenced as `c`, no more Comp and CompData, there's just one struct per component now, so root.go corresponds to `type Root struct` and that's it.)
+The method receiver for the component you are "currently in" is `c`.
 
-(Embedding other components is done at compile-time now with the following syntax: ...)
+There is no more Comp and CompData, there's just one struct per component now, so root.go corresponds to `type Root struct` and that's it.
+
+Embedding other components is done and references created at code-generation-time now with the following syntax:
+
+```html
+<pkg:Comp 
+    StringField="some string"
+    :DynamicField='/* some go expression */ 123.0'
+    stringAttrMapValue="some string"
+    :dynamicAttrMapValue='/* some go expression */ 123.0'
+    ></pkg:Comp>
+```
+
+- `pkg` is the package name - it must correspond to an import statement or be the same as the current package.
+- `Comp` is the name of the component struct.  No mangling is performed on it (or any of the fields mentioned below).
+- `StringField` is assigned as a regular Go struct field using the string "some string"
+- `DynamicField` is assigned as a regular Go struct field but `/* some go expression */ 123.0` is emitted directly into the code generated file and thus evaluated as Go code.
+- `stringAttrMapValue` (lower-case first letter) is assigned as a key of to a field that you must declare as `AttrMap map[string]interface{}` - this allows you to accept arbitrary values as component input, or not
+- `dynamicAttrMapValue` (lower-case first letter) works like `stringAttrMapValue` but is evaluated as Go code instead of a static string.
 
 ## BeforeBuild Callback
 
