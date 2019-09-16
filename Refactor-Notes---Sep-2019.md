@@ -131,7 +131,13 @@ Embedding other components is done and references created at code-generation-tim
 
 ## BeforeBuild Callback
 
+For a component, after any field assignments are done and the actual virtual DOM building occurs, the `BeforeBuild()` method is called if it is exists.
+
+This is essentially for use in implementing "computed fields" (to use Vue's terminology), and doing any precomputation prior to building.
+
 ## Modification Tracking
+
+
 
 ## JS Property Assignment Syntax
 
