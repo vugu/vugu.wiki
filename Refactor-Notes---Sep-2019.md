@@ -137,9 +137,26 @@ This is essentially for use in implementing "computed fields" (to use Vue's term
 
 ## Modification Tracking
 
-In order to implement caching and other related concerns, we needed an exact definition of what "modified" means for a component, and we need it in a way that is generally useful to developers building an app with Vugu.
+In order to implement caching and other related concerns, we needed an exact definition of what "modified" means for a component, and we need it in a way that is generally useful to developers building an app with Vugu. This problem was what lead to an entire subsystem in Vue entailing an event system which tracks properties that have changed.  Having prototyped an event-based modification tracking system in Go and discarded as much too unwieldy, we instead now have the following:
 
+Modification tracking is done with `ModTracker`, it is used internally, you won't need to instantiate it yourself.
 
+ModTracker determines "changed" from one render pass to the next based on these rules:
+
+- Component (and other structs) fields are traversed by calling `ModCheckAll` on each with the tag `vugu:"data"`.  (**Any struct fields used as component input should be tagged with `vugu:"data"`,** or you must implement the `ModChecker` interface.)
+- Then modification checking continues to traverse based on these rules:
+- For values implementing the `ModChecker` interface, the `ModCheck` method will be called.
+- All values passed should be pointers to the types described below.
+- Single-value primitive types are supported.  
+- Arrays and slices of supported types are supported, their length is compared as well as a pointer to each member.
+- As a special case []byte is treated like a string.
+- Maps are not supported at this time.
+- Other weird and wonderful things like channels and funcs are not supported.
+- Passing an unsupported type will result in a panic.
+
+The point of all this is that ModTracker will scan your component and follow the graph of objects to determine if it is "modified" before rendering.  The `ModChecker` interface (and if you're looking at that, have a look at `ModCounter` as a simple implementation) allows developers to customize how modification track is done, for when the graph of objects gets too large and things get slow.
+
+There is a whole lot more to say about this and the design, etc. I hope to have a chance to write out a better explanation when I update the Vugu docs.
 
 ## JS Property Assignment Syntax
 
