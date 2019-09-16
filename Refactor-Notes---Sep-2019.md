@@ -174,7 +174,11 @@ This was needed because for forms and possibly other elements they have JS prope
 
 ## Full HTML Support
 
+Your root.vugu can now start with an `<html>` tag.
 
+This is an important step toward being able to produce full sites with Vugu and not have 99% of your application being in one format and when you want to change the title tag invent some strange solution for that.  This way Vugu app page layout can be 100% .vugu files.
+
+Certain features (such as title tag and other head tag elements) are not yet implemented, but should be easy to do with the structure now in place.
 
 ## syscall/js Wrapper
 
