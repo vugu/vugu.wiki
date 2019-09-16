@@ -188,7 +188,34 @@ All code generated Vugu code uses `github.com/vugu/js` instead of `syscall/js` a
 
 ## New and Improved DOM Event Handling
 
-- you can put statements directly in an event handler
+You can now put statements directly in an event handler, e.g.:
+
+```html
+<div @click="c.Toggled=!c.Toggled"> ...
+```
+
+DOMEvent now has an "event summary", which is basically a blob of JSON collected in JS when the event fired and marshalled over to Go so you can use it and get, for example, a form value without having to reach back into JS and ask for it.  The EventSummary itself is a map[string]interface{} populated by json.Unmarshal, but the `Prop` method is useful for extracting data from it, i.e. `event.Prop("target", "value")` gives you the same value as `event.target.value` would in JS (and won't panic if it's not there).  Variations for different types exist also, e.g. `event.PropString("target", "value")` returns a string.
+
+Example:
+
+```html
+<div><form>
+<input type="text" @changed="c.HandleChanged(event)"> ... 
+</form></div>
+
+
+<script type="application/x-go">
+import "log"
+
+func (c *Root) HandleChanged(event *vugu.DOMEvent) {
+    log.Print(event.PropString("target", "value"))
+}
+
+</script>
+```
+
+
+
 - EventSummary (and get the other call name) can be used to extract value without using js call
 
 ## Go 1.13
