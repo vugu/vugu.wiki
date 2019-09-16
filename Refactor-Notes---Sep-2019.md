@@ -143,7 +143,7 @@ Modification tracking is done with `ModTracker`, it is used internally, you won'
 
 ModTracker determines "changed" from one render pass to the next based on these rules:
 
-- Component (and other structs) fields are traversed by calling `ModCheckAll` on each with the tag `vugu:"data"`.  (**Any struct fields used as component input should be tagged with `vugu:"data"`,** or you must implement the `ModChecker` interface.)
+- Component (and other structs) fields are traversed by calling `ModCheckAll` on each with the tag `vugu:"data"`.  (**Any struct fields used as component input should be tagged with `vugu:"data"`,** or you must implement the `ModChecker` interface.  **"Computed fields", written by BeforeBuild() should not be tagged like this**)
 - Then modification checking continues to traverse based on these rules:
 - For values implementing the `ModChecker` interface, the `ModCheck` method will be called.
 - All values passed should be pointers to the types described below.
@@ -160,7 +160,21 @@ There is a whole lot more to say about this and the design, etc. I hope to have 
 
 ## JS Property Assignment Syntax
 
+A syntax has been added which assigns a JavaScript property to an element (this is different from an attribute!).
+
+Example:
+
+```html
+<input type="checkbox" .checked="false"/>
+```
+
+Values are evaluated as a Go expression (`false` in this case) and then run through json.Marshal and the resulting value is assigned in JS.
+
+This was needed because for forms and possibly other elements they have JS properties which just don't have a corresponding attribute (this is an annoying inconsistency, but is also reality).
+
 ## Full HTML Support
+
+
 
 ## syscall/js Wrapper
 
