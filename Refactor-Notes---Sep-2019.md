@@ -214,14 +214,9 @@ func (c *Root) HandleChanged(event *vugu.DOMEvent) {
 </script>
 ```
 
-
-
-- EventSummary (and get the other call name) can be used to extract value without using js call
-
 ## Go 1.13
 
 This new code requires Go 1.13, there will be no support for prior versions at this time.
-
 
 ## Import Deduplication
 
@@ -229,7 +224,14 @@ Vugu will now automatically remove duplicate import lines, all fancy-like.  (Thi
 
 ## Render Pipeline
 
-(any notes)
+This is mostly an internal thing, but what was just a "render" before is now two steps - a "build" and a "render".
+
+- Build creates the virtual DOM for each component.
+- Render synchronizes this DOM with the browser.
+
+This allows for better code re-use and organization and also makes it clear where optimization and caching can be performed.
+
+When server-side rendering is available, the Build step will remain the same and the Render step will be implemented by a different struct which simply outputs static HTML (with things like DOM event handlers elided).
 
 ## Next Steps
 
