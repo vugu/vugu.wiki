@@ -182,6 +182,10 @@ Certain features (such as title tag and other head tag elements) are not yet imp
 
 ## syscall/js Wrapper
 
+This is primarily for easing the development of server-side page rendering along side client-side Vugu page rendering.  The package `github.com/vugu/js` is a lightweight wrapper around Go 1.13's `syscall/js` package, but with the distinct difference than it will compile on non-wasm platforms and all operations will return appropriate zero or error values (or in some cases panic).   The point is that you don't have to separate out your files with a build tag every time you need to declare a variable of type `js.Value` or something like that.
+
+All code generated Vugu code uses `github.com/vugu/js` instead of `syscall/js` and you are encouraged to do this as well.  It's very lightweight and there are no known bugs.
+
 ## New and Improved DOM Event Handling
 
 - you can put statements directly in an event handler
