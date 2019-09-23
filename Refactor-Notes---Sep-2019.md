@@ -12,8 +12,11 @@ Here's a new example that includes use of a component.  **Drop these files into 
 module example.org/someone/testapp
 
 // FYI: Go build tooling will automatically replace "master" with the latest revision from that branch
+// (but it will also cache it :/ )
 require github.com/vugu/vugu master
 ```
+
+IMPORTANT NOTE: If go build is caching "master" as an older version, simply go to https://github.com/vugu/vugu and copy and paste in the latest revision hash (8439884690d279f1cef31abf7d793af76f807322 at the time of this writing), to ensure you get the most recent version.
 
 #### root.vugu
 
