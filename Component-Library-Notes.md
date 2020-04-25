@@ -35,3 +35,9 @@ There are more, such as file upload inputs, but the above covers the majority of
 - scrollspy (bootstrap)
 
 NOTE: We'll need some practical experience with mobile to determine how to best handle the variations needed for that.
+
+## CSS Library Candidates:
+
+- https://getbootstrap.com/
+- https://getmdl.io/
+- https://mildrenben.github.io/surface/
