@@ -1,6 +1,7 @@
 Welcome to the Vugu wiki!
 
 Documents:
+* [[Component Library Notes]]
 * [[Architecture Overview]]
 * [[Data Hashing vs Binding]]
 * [[DOM Syncing Instructions]]
