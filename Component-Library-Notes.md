@@ -31,8 +31,9 @@ There are more, such as file upload inputs, but the above covers the majority of
   - review current HTML form validation functionality carefully to determine what else we need on top of it (if anything)
 - tag input (e.g. with chips)
 - auto-complete text
-- rich text editor (would be nice, not vital initially)
 - scrollspy (bootstrap)
+- rich text editor (would be nice, not vital initially)
+- probably will end up making a code editor for playground
 
 NOTE: We'll need some practical experience with mobile to determine how to best handle the variations needed for that.
 
@@ -42,3 +43,4 @@ NOTE: We'll need some practical experience with mobile to determine how to best 
 - https://getmdl.io/
 - https://mildrenben.github.io/surface/
 - https://bulma.io/
+- https://materializecss.com/
