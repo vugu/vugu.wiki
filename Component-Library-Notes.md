@@ -33,7 +33,7 @@ There are more, such as file upload inputs, but the above covers the majority of
 - auto-complete text
 - scrollspy (bootstrap)
 - rich text editor (would be nice, not vital initially)
-- probably will end up making a code editor for playground
+- code editor (probably will end up making one for the playground, making reusable would be better)
 
 NOTE: We'll need some practical experience with mobile to determine how to best handle the variations needed for that.
 
