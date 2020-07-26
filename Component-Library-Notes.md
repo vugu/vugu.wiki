@@ -1,5 +1,7 @@
 (TODO: Insert lecture here about how if something can be done with just CSS it should be.  Don't make components for things that are just a tag and a class.)
 
+Related issue: https://github.com/vugu/vugu/issues/146
+
 ## Built-in HTML element wrappers ([vgform](https://github.com/vugu/vugu/tree/master/vgform)):
 - input 
   - text and variations like email, number, etc.
