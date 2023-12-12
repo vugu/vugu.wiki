@@ -1,0 +1,476 @@
+*Note: This document should be considered a draft.*
+
+*Note: We need to document the `tinygo` version as well - so show where the steps differ*
+
+*Note: Can a user who is using Windows please check this to ensure the instructions are correct of Windows.*
+
+# Building with Go and Deploying with `nginx`
+
+`vugu` applications are just `Go` programs, so they can be built with the standard `Go` commands. It is not necessary to use the `vgrun` command to build the application.
+
+Similarly, it's not necessary to use the development web server described in the [Getting Started](https://www.vugu.org/doc/start) document to serve your `vugu` application, or the follow the [Building and Distribution](https://www.vugu.org/doc/build-and-dist) advice. Both of these approaches can dynamically rebuild the `wasm` file, but htis requires a full Go toolchain to be available. This may not be desirable, especially in production environments, when in fact any webserver will do.
+
+Here we show you how to build a simple `vugu` application without any additional tooling and then how to server the resulting application using the standard `nginx` [docker container](https://hub.docker.com/_/nginx).
+
+## Prerequisites
+
+We are going to assume that you have:
+
+* Go installed. at at least version v1.21.4 is required. This is the current version at the time of writing.
+* A working version of `vugu` installed at at least commit [27d41be](https://github.com/vugu/vugu/commit/27d41bef708c99fedbf03eefc4400680542334d4) as you will need a working `vugugen` command. *Note: We'll need to update this to vX.Y.Z*
+* Docker installed, at least version 24.0.7.
+
+## Building `vugu` pplications with `go`
+
+We are going to start with an empty directory and build everything up from there so that you can see the complete process.
+
+So first make the directory called `vugu_plain_go` and change directory into it.
+
+```
+mkdir vugu_plain_go
+cd vugu_plain_go
+```
+
+*Note: If you are using Windows the PowerShell equivalent is:*
+
+```
+New-Item -Path "c:\" -Name "vugu_plain_go" -ItemType "directory" 
+cd vugu_plain_go
+```
+
+### Create the Go module
+
+Next we need to create the Go module for the application.
+
+```
+go mod init github.com/vugu-examples/vugu_plain_go
+```
+
+You can of course name the module anything you like. If you do you need to remember to be be consistent and replace any reference to `github.com/vugu-examples/vugu_plain_go` with your chosen module name.
+
+Next you'll need to copy a Javascript support file so that you can execute `wasm` created from using Go.
+
+### Copy the required Go `wasm_exec.js` JavaScript support file
+
+Go needs an Javascript support file in order to execute `vugu` application. This `Javascript` file defines a number of global Javascript variables which are required to load an execute the `wasm` file that will be generated. The file `wasm_exec.js` and we'll reference it from the `index.html` file in the next steps. 
+
+On linux do:
+
+```
+mkdir wasm
+cp $(go env GOROOT)/misc/wasm/wasm_exec.js ./wasm
+```
+
+Windows is a littel more complex. If Go was installed in the default location then the following should work using PowerShell:
+
+```
+New-Item -Path "c:\vugu_plain_go" -Name "wasm" -ItemType "directory" 
+Copy-Item "C:\go\misc\wasm\wasm_exec.js" --Destination "c:\vugu_plain_go\wasm"
+```
+
+If Go wasn't installed in the default location you need to know what the value of the `GOROOT`` environmental variable is. You can find this out by doing
+
+```
+go env GOROOT
+```
+
+You'll need to replace the `c:\go` part and only that part in the `Copy-Item` command with whatever the `go env GOROOT` command returns.
+
+**It is important that you treat the `wasm_exec.js` file as a static asset file, in the same way as `css` oe image files are treated. You also need to make sure that the version you serve matches the version of Go that was used to build the `vugu` application. So you might find it helpful to ensure that the `main_exec.js` file is always sopied form the `$(GOROOT)/misc/wasm/wasm_exec.js` is always copied as part of your deployment process.**
+
+Now we need an basic `index.html` file that can be used to serve our `vugu` application.
+
+### Create a basic `index.html` that can be used to serve the `vugu` application
+
+Now we need an `index.html` file for our web server to serve. This fie serves three purposes:
+
+1. It sets the stylesheets
+2. It defines the `vugu` "mount point" `div`, where the application will be inserted into the page.
+2. It loads the `wasm` from the web server into the browser where it is executed.
+
+Open an editor and create a file called `index` in the `vugu_plain_go` directory with the following contents:
+
+```html
+<!doctype html>
+<html>
+<head>
+	<!-- You can change the title of the page to anything you want. -->
+	<title>Vugu App</title>
+	<meta charset="utf-8"/>
+	<!-- Additional style sheets can be added here. The example used a Bootstrap style sheet. -->
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+</head>
+	<body>
+		<!-- This CRITICAL. You MUST have a div with an id of "vugu_mount_point" this is where the vugu application will appear on the page -->
+		<div id="vugu_mount_point">
+			<!-- Add a spinning wheel loading graphic -->
+			<img style="position: absolute; top: 50%; left: 50%;" src="https://cdnjs.cloudflare.com/ajax/libs/galleriffic/2.0.1/css/loader.gif">
+		</div>
+
+		<script src="https://cdn.jsdelivr.net/npm/text-encoding@0.7.0/lib/encoding.min.js"></script> <!-- MS Edge polyfill -->
+		<script src="/wasm/wasm_exec.js"></script> <!-- load the wasm_exec.js file. This must come before loading the wasm file itself -->
+		<script>
+
+			// The following Javascript checks if the browser supports Web Assembly.
+			// If it does then it fetches the file /main.wasm and serves it.
+			// If the file was fetched ok then we load it into the browser adn execute it.
+			// If there was an error then we display the error in the vugu_mount_point dev (in red on black text)
+			var wasmSupported = (typeof WebAssembly === "object");
+			if (wasmSupported) {
+				if (!WebAssembly.instantiateStreaming) { // polyfill
+					WebAssembly.instantiateStreaming = async (resp, importObject) => {
+						const source = await (await resp).arrayBuffer();
+						return await WebAssembly.instantiate(source, importObject);
+					};
+				}
+				var mainWasmReq = fetch("/main.wasm").then(function(res) {
+					if (res.ok) {
+						const go = new Go();
+						WebAssembly.instantiateStreaming(res, go.importObject).then((result) => {
+							go.run(result.instance);
+						});		
+					} else {
+						res.text().then(function(txt) {
+							var el = document.getElementById("vugu_mount_point");
+							el.style = 'font-family: monospace; background: black; color: red; padding: 10px';
+							el.innerText = txt;
+						})
+					}
+				})
+			} else {
+				document.getElementById("vugu_mount_point").innerHTML = 'This application requires WebAssembly support.  Please upgrade your browser.';
+			}
+		</script>
+	</body>
+</html>
+```
+
+Next we need to create a set up the `go generate` tooling to make things a little easier.
+
+### Using a `generate.go` file 
+
+`vugu` will generate the glue code that links the `.vugu` files and the `.go` files together. The simplest approach to this is to use a `generate.go` file.
+
+Open an editor and create a file called `generate.go` in the `vugu_plain_go` directory with the following contents:
+
+```
+//go:generate vugugen -s
+
+package main
+```
+
+*Note: this is totally optional step. If you don't want to create a `generate.go` file all you need to do is call `vugugen -s` manually whereever this document calls `go generate`.*
+
+Now that all of the setup is out of the way we can actually write the application.
+
+**To be clear: These all of these steps are only required once per project. You don't need to repeat then everytime you change the source code and rebuild the project.**
+
+### The `vugu` application
+
+This application is based on the [`vugu simple`](https://github.com/vugu-examples/simple) example.
+
+Open an editor and create a file called `root.vugu` in the `vugu_plain_go` directory with the following contents:
+
+
+```
+<div>
+    <main role="main" class="container text-center">
+
+        <div class="mt-5">
+            <h1>Welcome to Vugu</h1>
+            <p class="lead">This page is being rendered via 
+                <a @click='event.PreventDefault();c.ShowWasm=!c.ShowWasm' href="https://webassembly.org/">WebAssembly</a>,
+                written in
+                <a @click='event.PreventDefault();c.ShowGo=!c.ShowGo' href="https://golang.org/">Go</a>
+                using
+                <a @click='event.PreventDefault();c.ShowVugu=!c.ShowVugu' href="https://vugu.org/">Vugu</a>.
+            </p>
+
+            <div vg-if='c.ShowWasm' class="alert alert-primary" role="alert">
+                <strong>WebAssembly</strong> (abbreviated Wasm) is a binary instruction format.
+                It is designed as a portable target for compilation of high-level languages like Go/C/C++/Rust, 
+                enabling deployment on the web for client and server applications.
+                <a target="_blank" href="https://webassembly.org/">Read more at webassembly.org &raquo;</a>
+            </div>
+
+            <div vg-if='c.ShowGo' class="alert alert-primary" role="alert">
+                <strong>Go</strong> is an open source programming language that makes it easy to build simple, reliable, and efficient software.
+                <a target="_blank" href="https://golang.org/">Read more at golang.org &raquo;</a>
+            </div>
+
+            <div vg-if='c.ShowVugu' class="alert alert-primary" role="alert">
+                <strong>Vugu</strong> is a modern web UI library for Go+WebAssembly.
+                It is written in pure Go, works well in most modern browsers and supports 
+                <span vg-if='time.Now().Year()==2020'>most</span> features one would expect from
+                a web framework.  It also makes a point of attempting to apply best practices 
+                from Go to web application UI development and prefers idiomatic solutions over
+                techniques that follow patterns from JavaScript wherever possible.
+                <a target="_blank" href="https://vugu.org/">Read more at vugu.org &raquo;</a>
+            </div>
+
+        </div>
+
+    </main>
+</div>
+
+<script type="application/x-go">
+
+import "time"
+
+type Root struct {
+    ShowWasm bool `vugu:"data"`
+    ShowGo bool   `vugu:"data"`
+    ShowVugu bool `vugu:"data"`
+}
+    
+</script>
+```
+
+At this point you should have a directory tree that looks like this:
+
+```
+├── generate.go
+├── go.mod
+├── index.html
+├── root.vugu
+└── wasm
+    ├── wasm_exec.js
+
+```
+
+Next we need to build the `vugu` application
+
+### Building the `vugu` application
+
+Building the `vugu` application with the standard Go toolcain takes only three steps.
+
+The first step is to generate the `vugu` glue code. To do this execute:
+
+```
+go generate
+```
+
+This will create a new `0_components_vgen.go` file and a new `main_wasm.go` file. The "main" is after the package `main` as the code is build as a `main` package by default.
+
+Running `go generate` generates the code, but this generated code depends on some third party packages. Before we can build the `vugu` application we need to get these new packages. The simplest way to do this is to use the Go module tooling to fix this for us. All you need to do is to execute:
+
+```
+go mod tidy
+```
+
+To download any dependencies.
+
+We are now, ready to build the `vugu` application. To do this we used the Go toolchain cross compilation abilities, by specifying the value for the `GOOS` and `GOARCH` variables like this:
+
+```
+GOOS=js GOARCH=wasm go build -o main.wasm github.com/vugu-examples/vugu_plain_go
+```
+
+Here you can see what we specify `js` for JavaScript for the value of `GOOS` and `wasm` for `GOARCH` value which sets the target CPU architecture.
+
+The resulting `wasm` file will be called `main.wasm` Notice that this is the same file name that is being served by the `fetch` Javascript call in the `index.html` file. 
+
+Also we are building the Go package `github.com/vugu-examples/vugu_plain_go` that we defined in the `go.mod` at the beginning and not the `main_wasm.go` file.
+
+
+If you **change** any `.vugu`, `.go` or `.html` file then you need to re run teh above three commands to rebuild the `vugu` application. The sequence is:
+
+```
+go generate
+go mod tidy
+GOOS=js GOARCH=wasm go build -o main.wasm github.com/vugu-examples/vugu_plain_go
+```
+
+The `go mod tidy` isn't necessary if you didn't import any additional Go packages since the last build. if you did and missed it, then the `go build` will fail and ask you to run `go get` to add the missing dependency.
+
+At this point you should have a directory tree that looks like:
+
+```
+├── 0_components_vgen.go
+├── generate.go
+├── go.mod
+├── go.sum
+├── index.html
+├── main.wasm
+├── main_wasm.go
+├── root.vugu
+└── wasm
+    ├── wasm_exec.js
+```
+
+We are now ready to use `nginx` to serve the `vugu` application
+
+## Serving an `vugu` application using an `nginx` container
+
+In order to demonstrate how to serve a `vugu` application we need a web server. We have picked `nginx` which we are going to run from a Docker container. Any web server will do, so you could use [Apache](https://httpd.apache.org/) if you wanted. The broad principles outlined below are the same for all web servers.
+
+We've chosen to use a `nginx` in a Docker container because it isolates `nginx` and its dependencies from the host machine. It is also more typical of the use in production setting. This does mean you will need to have a working copy of Docker installed on your machine.
+
+### Download the `nginx` Docker container image
+
+The fist step is to download the Docker `nginx` image. To do this execute:
+
+```
+docker pull image nginx
+```
+
+### Serving from the `vugu_plain_go` directory
+
+The simplest approach is to serve the files from the `vugu_plain_go` directory. This can be achieving by using the `docker run` command along with a bind mount like this:
+
+```
+docker run --name vugu_nginx --mount type=bind,source=.,target=/usr/share/nginx/html,readonly -p 8888:80 -d nginx
+```
+
+this mounts the current directory, the `.` in the `nginx` container as the directory `/usr/share.nginx/html`.
+
+If you now visit `http://localhost:8888` you should see this:
+
+![The vugu app being served from the nginx container](images/building-with-go-and-deploying-with-nginx/simple_app.png)
+
+To stop the `nginx` container you'll need to do:
+
+```
+docker stop vugu_nginx
+```
+
+To remove the `nginx` you'll need to do:
+
+```
+docker rm vugu_nginx
+```
+
+You'll need to do both commands before you can execute the `docker run` command again.
+
+This approach has one big advantage. If you change a `.vugu` or `.go` or `html` file and you need tro rebuild the application then a simple `CTRL+F5` keyboard shortcut will force the browser to refresh. This will serve the newly updated `main.wasm` before loading it into the browser and executing it. You'll then been able to see any changes.
+
+This makes this approach more suitable for local development.
+
+We need to use a `CTRL+F5` and not a simpler `F5` refresh so that we ignore any `wasm` file that the browser has cached locally.
+
+### Serving for production
+
+An alternative approach that may be preferred in production is to build a new container image that contains both the `nginx` web server and the content we want to serve.
+
+To do this we need to create a new container image. Start by opening an editor and create a file called `Dockerfile` in the `vugu_plain_go` directory with the following contents:
+
+```
+FROM nginx
+COPY index.html /usr/share/nginx/html/
+COPY main.wasm /usr/share/nginx/html/
+RUN mkdir -p /usr/share/nginx/html/wasm 
+COPY wasm/ /usr/share/nginx/html/wasm/
+```
+
+We now need to build the new container image. To do this execut this:
+
+```
+docker build -t vugu_nginx_with_content .
+```
+
+from the `vugu_plain_go` directory. The `.` specifies that the content to be copied (the `main.wasm` the `index.html` and the `wasm` subdirectory) are to be taken from the current directory.
+
+Now if you rerun the container with:
+
+```
+docker run --name my_vugu -p 8888:80 vugu_nginx_with_content
+```
+
+If you visit `http://localhost:8888` again you should see the `vugu` application being served.
+
+To stop the new container the sequence is:
+
+```
+docker stop my_vugu
+docker rm my_vugu
+```
+
+Changes to the `main.wasm` or the `.vugu` or `.go` files won't be picked up via a forced browser refresh this time, because the `nginx` is serving a copy of the files. The files where copied when the container was first created i.e. at the time of the `docker build` command.
+
+However this approach may be preferable in a production environment because the "final" version of the `vugu` application and its supporting assets (other `.html`, `.css` files or images) can be copied into the container. The container is the the artefact that is deployed into the production environment.
+
+## Build tools and automation
+
+This tutorial has tried to be explicit and used only the `go`, and `docker` commands to show how a `vugu` application can be built without any `vugu` specific tooling such as the `vrgun` command. 
+
+However there is no reason why these build commands cannot be added to a `Makefile` or a [`Taskfile`](https://taskfile.dev/) or anything similar.
+
+Similarly there is no reason why the relevant `docker` commands that are required to build and run the image cannot also be added a deployment script or a `run` and `deploy` steps in `Makefile` or `Taskfile`.
+
+The choice is left up tp you as the developer.
+
+## Future steps
+
+Depending on community feedback the `vugu` project may look at supporting some of these steps through new or updated `vugu` tools. But these will reamin optional, as you will always be able to build a `vugu` application using just the standard Go tools. 
+
+
+## Splitting the `root.vugu` file
+
+If you prefer you can split the the `root.vugu` file into two parts. A `root.vugu` file that contains only the HTML parts and a `root.go` file that contains only the Go source code.  Some people, the author included, find this separation of concerns keeps the code cleaner, easier to understand and maintain..
+
+If you choose to do this then the `root.vugu` file will look like this:
+
+```
+<div>
+    <main role="main" class="container text-center">
+
+        <div class="mt-5">
+            <h1>Welcome to Vugu</h1>
+            <p class="lead">This page is being rendered via 
+                <a @click='event.PreventDefault();c.ShowWasm=!c.ShowWasm' href="https://webassembly.org/">WebAssembly</a>,
+                written in
+                <a @click='event.PreventDefault();c.ShowGo=!c.ShowGo' href="https://golang.org/">Go</a>
+                using
+                <a @click='event.PreventDefault();c.ShowVugu=!c.ShowVugu' href="https://vugu.org/">Vugu</a>.
+            </p>
+
+            <div vg-if='c.ShowWasm' class="alert alert-primary" role="alert">
+                <strong>WebAssembly</strong> (abbreviated Wasm) is a binary instruction format.
+                It is designed as a portable target for compilation of high-level languages like Go/C/C++/Rust, 
+                enabling deployment on the web for client and server applications.
+                <a target="_blank" href="https://webassembly.org/">Read more at webassembly.org &raquo;</a>
+            </div>
+
+            <div vg-if='c.ShowGo' class="alert alert-primary" role="alert">
+                <strong>Go</strong> is an open source programming language that makes it easy to build simple, reliable, and efficient software.
+                <a target="_blank" href="https://golang.org/">Read more at golang.org &raquo;</a>
+            </div>
+
+            <div vg-if='c.ShowVugu' class="alert alert-primary" role="alert">
+                <strong>Vugu</strong> is a modern web UI library for Go+WebAssembly.
+                It is written in pure Go, works well in most modern browsers and supports 
+                <span vg-if='time.Now().Year()==2020'>most</span> features one would expect from
+                a web framework.  It also makes a point of attempting to apply best practices 
+                from Go to web application UI development and prefers idiomatic solutions over
+                techniques that follow patterns from JavaScript wherever possible.
+                <a target="_blank" href="https://vugu.org/">Read more at vugu.org &raquo;</a>
+            </div>
+
+        </div>
+
+    </main>
+</div>
+```
+
+The `root.go` file would then look like this:
+
+```
+package main
+
+import "time"
+
+type Root struct {
+    ShowWasm bool `vugu:"data"`
+    ShowGo bool   `vugu:"data"`
+    ShowVugu bool `vugu:"data"`
+}
+
+```
+
+The Go build command:
+
+```
+GOOS=js GOARCH=wasm go build -o main.wasm github.com/vugu-examples/vugu_plain_go
+```
+
+will still work and build all `.go` files. It does not need to be changed.
