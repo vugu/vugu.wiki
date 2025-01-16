@@ -4,6 +4,8 @@
 
 *Note: Can a user who is using Windows please check this to ensure the instructions are correct of Windows.*
 
+*Updated 16/01/2025. **Reason for update:** Any references to the use of `go generate` have been removed. The `vugu` build process stopped using this with commit #[f26ed45](https://github.com/vugu/vugu/commit/f26ed45403e9f9180b81b62c098efcdbcdbff1b0). The issue is a "chicken and egg" problem described on [Reddit](https://www.reddit.com/r/golang/comments/ubwugh/mod_tidy_and_generate_chicken_egg_problem/?rdt=44696). The update also removes the use of a `<script type="application/x-go">` in the `root.vugu` file. The `root.vugu` is now split into the a `root.vugu` and `root.go` file pair as we now recommend. The example also adds a `Post2020()` function to the `Root` which is called from the `root.vugu` file. This provides an example of a simple function call.*
+
 # Building with Go and Deploying with `nginx`
 
 `vugu` applications are just `Go` programs, so they can be built with the standard `go` commands. It is not necessary to use the `vugu` specific `vgrun` command to build the application.
@@ -16,8 +18,8 @@ Here we show you how to build a simple `vugu` application without any additional
 
 We are going to assume that you have:
 
-* Go installed. At least version v1.21.4 is required. This is the current version at the time of writing.
-* A working version of `vugu` installed. At least at commit [27d41be](https://github.com/vugu/vugu/commit/27d41bef708c99fedbf03eefc4400680542334d4) as you will need a working `vugugen` command that supports go v1.21.4. *Note: We'll need to update this to vX.Y.Z*
+* Go installed. At least version v1.22.0 is required as `vugu` depends on the `for` loops changes introduced with Go v1.22.0
+* A working version of `vugu` installed. At least at commit [e868298](https://github.com/vugu/vugu/commit/e86829840ead50066cd9560eca3d3a3507f3ede0) as you will need a working `vugugen` command that supports go v1.22.0 or greater. *Note: We'll need to update this to vX.Y.Z*
 * Docker installed. At least version 24.0.7.
 
 ## Building `vugu` applications with `go`
@@ -57,15 +59,13 @@ Go needs an Javascript support file in order to execute a `vugu` or any other We
 On linux, from within the `vugu_plain_go` directory copy the file like this:
 
 ```
-mkdir wasm
-cp $(go env GOROOT)/misc/wasm/wasm_exec.js ./wasm
+cp $(go env GOROOT)/misc/wasm/wasm_exec.js .
 ```
 
 Windows is a little more complex. If Go was installed in the default location then the following should work using PowerShell, again from within the `vugu_plain_go` directory
 
-```
-New-Item -Path "c:\vugu_plain_go" -Name "wasm" -ItemType "directory" 
-Copy-Item "C:\go\misc\wasm\wasm_exec.js" --Destination "c:\vugu_plain_go\wasm"
+``` 
+Copy-Item "C:\go\misc\wasm\wasm_exec.js" --Destination "c:\vugu_plain_go"
 ```
 
 If Go wasn't installed in the default location you need to know what the value of the `GOROOT` environmental variable is. You can find this out by doing
@@ -108,7 +108,7 @@ Open an editor and create a file called `index.html` in the `vugu_plain_go` dire
 		</div>
 
 		<script src="https://cdn.jsdelivr.net/npm/text-encoding@0.7.0/lib/encoding.min.js"></script> <!-- MS Edge polyfill -->
-		<script src="/wasm/wasm_exec.js"></script> <!-- load the wasm_exec.js file. This must come before loading the wasm file itself -->
+		<script src="wasm_exec.js"></script> <!-- load the wasm_exec.js file. This must come before loading the wasm file itself. Now served from the document root. -->
 		<script>
 
 			// The following Javascript checks if the browser supports Web Assembly.
@@ -146,24 +146,6 @@ Open an editor and create a file called `index.html` in the `vugu_plain_go` dire
 ```
 
 It is critical that the `<div id=vugu_mount_point` is set, as this is where vugu will place the running Web Assembly program in the page.
-
-Next we need to create and set up the `go generate` tooling to make things a little easier.
-
-### Using a `generate.go` file 
-
-`vugu` will generate the glue code that links the `.vugu` files and the `.go` files together. The simplest approach to this is to use a `generate.go` file.
-
-Open an editor and create a file called `generate.go` in the `vugu_plain_go` directory with the following contents:
-
-```
-//go:generate vugugen -s
-
-package main
-```
-
-*Note: this is totally optional step. If you don't want to create a `generate.go` file all you need to do is call `vugugen -s` manually where ever this document calls `go generate`.*
-
-Now that all of the setup is out of the way we can actually write the application.
 
 **All of these steps are only required once per project. You don't need to repeat then everytime you change the source code and rebuild the project.**
 
@@ -203,7 +185,7 @@ Open an editor and create a file called `root.vugu` in the `vugu_plain_go` direc
             <div vg-if='c.ShowVugu' class="alert alert-primary" role="alert">
                 <strong>Vugu</strong> is a modern web UI library for Go+WebAssembly.
                 It is written in pure Go, works well in most modern browsers and supports 
-                <span vg-if='time.Now().Year()==2020'>most</span> features one would expect from
+                <span vg-if='c.Post2020()'>most</span> features one would expect from
                 a web framework.  It also makes a point of attempting to apply best practices 
                 from Go to web application UI development and prefers idiomatic solutions over
                 techniques that follow patterns from JavaScript wherever possible.
@@ -214,29 +196,35 @@ Open an editor and create a file called `root.vugu` in the `vugu_plain_go` direc
 
     </main>
 </div>
+```
 
-<script type="application/x-go">
+And a `root.go` file in the `vugu_plain_go` directory with the following contents:
+
+```
+package main
 
 import "time"
 
 type Root struct {
-    ShowWasm bool `vugu:"data"`
-    ShowGo bool   `vugu:"data"`
-    ShowVugu bool `vugu:"data"`
+	ShowWasm bool `vugu:"data"`
+	ShowGo   bool `vugu:"data"`
+	ShowVugu bool `vugu:"data"`
 }
-    
-</script>
+
+// This is hte body of the Post2020 function that is called from the `root.vugu` file
+func (c *Root) Post2020() bool {
+	return time.Now().Year() >= 2020
+}
 ```
 
 At this point you should have a directory tree in `vugu_plain_go` directory that looks like this:
 
 ```
-├── generate.go
 ├── go.mod
 ├── index.html
 ├── root.vugu
-└── wasm
-    ├── wasm_exec.js
+├── root.vugu
+├── wasm_exec.js
 
 ```
 
@@ -249,12 +237,12 @@ Building the `vugu` application with the standard Go toolcain takes only three s
 The first step is to generate the `vugu` glue code. To do this execute:
 
 ```
-go generate
+vugugen -s
 ```
 
 This will create a new `0_components_vgen.go` file and a new `main_wasm.go` file. The "main" is after the package `main` as the code is build as a `main` package by default.
 
-Running `go generate` generates the code, but this generated code depends on some third party packages. Before we can build the `vugu` application we need to get these new packages. The simplest way to do this is to use the Go module tooling to fix this for us. All you need to do is to execute:
+This generated code depends on some third party packages. Before we can build the `vugu` application we need to get these new packages. The simplest way to do this is to use the Go module tooling to fix this for us. All you need to do is to execute:
 
 ```
 go mod tidy
@@ -278,7 +266,7 @@ Also we are building the Go package `github.com/vugu-examples/vugu_plain_go` tha
 If you **change** any `.vugu`, `.go` or `.html` file then you need to rerun the above three commands to rebuild the `vugu` application. The sequence is:
 
 ```
-go generate
+vugugen -s
 go mod tidy
 GOOS=js GOARCH=wasm go build -o main.wasm github.com/vugu-examples/vugu_plain_go
 ```
@@ -289,15 +277,14 @@ At this point you should have a directory tree that looks like:
 
 ```
 ├── 0_components_vgen.go
-├── generate.go
 ├── go.mod
 ├── go.sum
 ├── index.html
 ├── main.wasm
 ├── main_wasm.go
+├── root.go
 ├── root.vugu
-└── wasm
-    ├── wasm_exec.js
+├── wasm_exec.js
 ```
 
 We are now ready to use `nginx` to serve the `vugu` application
