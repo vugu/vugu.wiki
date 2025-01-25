@@ -382,6 +382,35 @@ Changes to the `main.wasm` or the `.vugu` or `.go` files won't be picked up via 
 
 However this approach may be preferable in a production environment because the "final" version of the `vugu` application and its supporting assets (other `.html`, `.css` files or images) can be copied into the container. The container is the the artefact that is deployed into the production environment.
 
+## Using the `tinygo` compiler
+
+If you are using the [`tinygo`](https://tinygo.org/) compiler suite to generate your wasm file then "Daniel" on the #vugu Slack channel suggests the following `bash` script
+to automate the build and deploy process. *Note:* The script is targeted at Linux. Windows users will need to create a Powershell equivalent.  
+
+```
+#!/usr/bin/bash
+
+# note that the wasm_exec.js file used to build this example is the tinygo one,
+# it can be copied to the root of the this package by executing:
+# cp $(tinygo env TINYGOROOT)/targets/wasm_exec.js wasm_exec.js
+
+echo building with tiny go... 
+
+cp $(tinygo env TINYGOROOT)/targets/wasm_exec.js wasm_exec.js
+vugugen -tinygo 
+go mod tidy
+GOOS=js GOARCH=wasm tinygo build -o main.wasm github.com/vugu-examples/vugu_plain_go
+docker stop vugu_nginx; docker rm vugu_nginx
+docker run --name vugu_nginx --mount type=bind,source=.,target=/usr/share/nginx/html,readonly -p 8888:80 -d nginx
+
+echo done
+```
+
+*Note:* We still regard `tinygo` support as experimental. We are not currently building `vugu` itself with `tinygo`. 
+This likely to be reinstated at some point in the future. For `tinygo` to be useful to the majority of users 
+[Tinygo Issue #4420](https://github.com/tinygo-org/tinygo/issues/4420) really needs to be fixed. A fix would then allow you to use a standard Go `net/http` packages and they
+would behave in the same was as when compiled with a `GOOS=js GOARCH=wasm` target by the standard Go compiler.
+
 ## Build tools and automation
 
 This tutorial has tried to be explicit and used only the `go`, and `docker` commands to show how a `vugu` application can be built without any `vugu` specific tooling such as the `vrgun` command. 
