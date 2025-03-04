@@ -9,3 +9,4 @@ Documents:
 * [[Component-Related Features Design]]
 * [[Refactor Notes - Sep 2019]]
 * [[Building With Go and Deploying with nginx]]
+* [[Best Practices]]
