@@ -5,7 +5,6 @@ creation of the `examples` and from production use.
 
 *Note: This document should be considered a draft. The intention is that these recommendations will eventually be moved to the [vugu.org](https://vugu.org) website.*
 
-
 ## Build using Go directly and don't use the `devserver`
 
 We recommend that you build your `vugu` application using the `go` toolchain directly, and not via the `vgrun devserver.go` command. The necessary steps are documented in the
@@ -15,6 +14,10 @@ The `vgrun` command itself is unnecessary (and my be removed in the future - see
 or moving new a new repo, see [Issues #281](https://github.com/vugu/vugu/issues/281).
 
 Once you understand the build process, you can then integrate it into your projects build process, using your preferred build tool.
+
+## Testing a `vugu` application
+
+Please see the separate [testing page](https://github.com/vugu/vugu/wiki/Testing) for advice.
 
 ## Don't use `<script type="application/x-go">` script tags
 
@@ -333,4 +336,3 @@ func (c *Root) Post2020() bool {
 ```
 
 cam also be removed from the `root.go` file.
-
